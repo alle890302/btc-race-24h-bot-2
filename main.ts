@@ -166,28 +166,14 @@ await runBars({
       }
     }
 
-    // 5. Core exit ladder: fixed fractions of the exit-start size, out in 4 bars.
+    // 5. Core exit (REVISION PASS 2 — fast variant): sell the whole core
+    //    position in one reply, for comparison against the laddered exit.
     if (!regimeUp && coreQty > 0n) {
-      if (exitBarsLeft <= 0) {
-        exitTotal = coreQty;
-        exitSent = 0n;
-        exitBarsLeft = EXIT_STEPS;
+      const sellQty = coreQty;
+      const worth = state.value(SYMBOL, sellQty);
+      if (worth >= minNotional || sellQty >= coreQty) {
+        orders.push({ side: 'sell', symbol: SYMBOL, qty: sellQty, max_slippage_bps: MAX_SLIPPAGE_BPS });
       }
-      const remaining = exitTotal > exitSent ? exitTotal - exitSent : 0n;
-      let sellQty = exitBarsLeft > 1 ? exitTotal / BigInt(EXIT_STEPS) : remaining;
-      if (sellQty > coreQty) sellQty = coreQty;
-      if (sellQty > 0n) {
-        // A sell under the minimum notional is rejected unless it empties
-        // the position; skip dust and let the final flatten take it.
-        const worth = state.value(SYMBOL, sellQty);
-        if (worth >= minNotional || sellQty >= coreQty) {
-          orders.push({ side: 'sell', symbol: SYMBOL, qty: sellQty, max_slippage_bps: MAX_SLIPPAGE_BPS });
-          exitSent += sellQty;
-          exitBarsLeft -= 1;
-        }
-      }
-    } else if (regimeUp) {
-      exitBarsLeft = 0;
     }
 
     // 6. Core entry ladder: 12.5% tranches, at most 2 per bar.
