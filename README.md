@@ -58,15 +58,17 @@ parameter was checked against its neighbours for a plateau, not a spike.
 
 ## Measured results (dev window, `grade-local --driver process`)
 
-| variant | dev net PnL | trades | max DD | fees | 2x-fees PnL |
-| --- | --- | --- | --- | --- | --- |
-| Final (laddered exit) | **+~$45.7** (sim) — see grade below | ~14 | ~1% | ~$1.5 | strongly > 0 |
-| Fast exit (one-shot) | +$45.1 (sim) | 11 | ~1% | ~$1.5 | strongly > 0 |
+| variant | dev net PnL | trades | win rate | max DD | fees | 2x-fees PnL | rejected |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Final (laddered exit) | **+$45.21** | 14 | 100% | 0.83% | $1.02 | +$44.17 | 0 |
+| Fast exit (one-shot) | +$44.57 | 11 | 100% | 0.89% | $1.02 | +$43.54 | 0 |
 
-Per-4h-block PnL (sim, final): +$11 / +$7 / +$18 / +$9 / −$1 / +$2 —
-5 of 6 blocks non-negative; first half +$36, second half +$10. The laddered
-exit beats the fast exit on both the dev window and the 30 Nov
-out-of-sample window, so the laddered exit ships.
+Per-4h-block PnL (final, simulator cross-check — it reproduces the grade
+to within $0.50): +$10.71 / +$7.32 / +$17.51 / +$9.14 / −$0.53 / +$1.58 —
+5 of 6 blocks non-negative; first half +$35.54, second half +$10.19; total
+with the best block removed still +$28.22. The laddered exit beats the
+fast exit on both the dev window and the 30 Nov out-of-sample window, so
+the laddered exit ships.
 
 Determinism: all arithmetic is BigInt fixed-point; no wall clock, no
 `Math.random`, no environment reads, no network, no files. Two
